@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducer, useEffect, useState, useMemo } from "react";
+import { useReducer, useEffect, useState, useMemo, useSyncExternalStore } from "react";
 import {
   builderReducer,
   initialState,
@@ -18,7 +18,27 @@ import OptionsInput from "./builder/OptionsInput";
 import CardPreview from "./preview/CardPreview";
 import EmbedCode from "./preview/EmbedCode";
 
+const darkModeQuery = "(prefers-color-scheme: dark)";
+
+function subscribeToColorScheme(onChange: () => void) {
+  const query = window.matchMedia(darkModeQuery);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+function useBuilderTheme() {
+  const prefersDark = useSyncExternalStore(
+    subscribeToColorScheme,
+    () => window.matchMedia(darkModeQuery).matches,
+    () => true,
+  );
+  const [override, setOverride] = useState<boolean | null>(null);
+  const dark = override ?? prefersDark;
+  return { dark, toggle: () => setOverride(!dark) };
+}
+
 export default function BuilderPage() {
+  const { dark, toggle } = useBuilderTheme();
   const [state, dispatch] = useReducer(builderReducer, initialState);
   const [themes, setThemes] = useState<ThemesResponse | null>(null);
 
@@ -59,7 +79,7 @@ export default function BuilderPage() {
   );
 
   return (
-    <div className="min-h-screen bg-surface text-text-primary">
+    <div className={`builder min-h-screen bg-surface text-text-primary ${dark ? "dark" : ""}`}>
       {/* Header */}
       <header className="border-b border-border-subtle">
         <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
@@ -68,14 +88,35 @@ export default function BuilderPage() {
               <h1 className="text-xl font-bold">SoundBadge</h1>
               <p className="text-sm text-text-muted">Your code has a soundtrack.</p>
             </div>
-            <a
-              href="https://github.com/gguip1/SoundBadge"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-lg border border-border-default px-3 py-1.5 text-sm text-text-secondary hover:text-text-primary transition-colors"
-            >
-              GitHub
-            </a>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="다크 모드"
+                aria-pressed={dark}
+                title={dark ? "라이트 모드로 전환" : "다크 모드로 전환"}
+                onClick={toggle}
+                className="rounded-lg border border-border-default p-2 text-text-secondary transition-colors hover:text-text-primary focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  {dark ? (
+                    <>
+                      <circle cx="12" cy="12" r="4" />
+                      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+                    </>
+                  ) : (
+                    <path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z" />
+                  )}
+                </svg>
+              </button>
+              <a
+                href="https://github.com/gguip1/SoundBadge"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-lg border border-border-default px-3 py-1.5 text-sm text-text-secondary hover:text-text-primary transition-colors"
+              >
+                GitHub
+              </a>
+            </div>
           </div>
         </div>
       </header>
