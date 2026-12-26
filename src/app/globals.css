@@ -1,20 +1,46 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  --color-surface: #09090b;
-  --color-surface-card: #18181b;
-  --color-surface-input: #27272a;
+  --color-surface: #f8fafc;
+  --color-surface-card: #ffffff;
+  --color-surface-input: #f1f5f9;
 
-  --color-border-default: #3f3f46;
-  --color-border-subtle: #27272a;
+  --color-border-default: #94a3b8;
+  --color-border-subtle: #cbd5e1;
 
-  --color-text-primary: #fafafa;
-  --color-text-secondary: #a1a1aa;
-  --color-text-muted: #71717a;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #334155;
+  --color-text-muted: #526178;
 
-  --color-accent: #6366f1;
-  --color-accent-hover: #818cf8;
+  --color-accent: #4f46e5;
+  --color-accent-hover: #4338ca;
 
-  --color-success: #22c55e;
-  --color-error: #ef4444;
+  --color-success: #15803d;
+  --color-error: #b91c1c;
+}
+
+.builder {
+  color-scheme: light;
+
+  @variant dark {
+    color-scheme: dark;
+    --color-surface: #09090b;
+    --color-surface-card: #18181b;
+    --color-surface-input: #27272a;
+
+    --color-border-default: #3f3f46;
+    --color-border-subtle: #27272a;
+
+    --color-text-primary: #fafafa;
+    --color-text-secondary: #a1a1aa;
+    --color-text-muted: #a1a1aa;
+
+    --color-accent: #6366f1;
+    --color-accent-hover: #818cf8;
+
+    --color-success: #22c55e;
+    --color-error: #ef4444;
+  }
 }
